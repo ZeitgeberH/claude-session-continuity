@@ -439,6 +439,39 @@ findings are reconstructed rather than remembered, then clears the file.
 Both files the hooks write — `.sync-nudge.state` (the counter) and `.compactions` — are gitignored;
 they are per-machine, per-session scratch.
 
+### Optional: a status line that shows when you last synced
+
+The nudge fires every N turns; a status line lets you see the same thing at a glance, all the time.
+`sync-mem/statusline.sh` (copied into the project with the skill) prints, for example:
+
+```
+Opus 5.5 · effort high · ctx 108k/400k(27%) · 5h 3% · cache 55m · sync +4 · ⎇ main*
+```
+
+| Field | Meaning |
+|---|---|
+| `sync +N` | your prompts since this session's last `/sync-mem`; `no sync +N` = none yet this session |
+| `ctx` | context tokens used / window (percent used) |
+| `5h` | five-hour rate-limit use, when reported |
+| `cache` | minutes until the prompt cache expires; `cache cold` after that |
+| `⎇` | branch of the current folder's checkout (`wt:<name>` for a worktree, `*` = uncommitted changes) |
+
+`sync +N` is read from the session transcript: it counts your prompts and resets when the sync-mem
+skill loads. It parses only the bytes added since the last redraw, so it stays cheap on long sessions.
+It needs `bash`, `python3` and `git` — not `jq`.
+
+The installer does not turn it on: a status line is a personal choice, and a project setting would
+override the one you already have. To use it, add this to `~/.claude/settings.json` (all projects)
+or to the project's `.claude/settings.json`, with the absolute path:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "/abs/path/to/project/.claude/skills/sync-mem/statusline.sh",
+  "padding": 0
+}
+```
+
 ### From here on
 
 Work normally. Run **`/sync-mem`** at checkpoints — when something is worth keeping, or before you
