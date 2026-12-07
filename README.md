@@ -445,13 +445,13 @@ The nudge fires every N turns; a status line lets you see the same thing at a gl
 `sync-mem/statusline.sh` (copied into the project with the skill) prints, for example:
 
 ```
-Opus 5.5 · effort high · ctx 108k/400k(27%) · 5h 3% · cache 55m · sync +4 · ⎇ main*
+Opus 5.5 · effort high · 🟢 ctx 108k/400k(27%) · 5h 3% · cache 55m · sync +4 · ⎇ main*
 ```
 
 | Field | Meaning |
 |---|---|
 | `sync +N` | your prompts since this session's last `/sync-mem`; `no sync +N` = none yet this session |
-| `ctx` | context tokens used / window (percent used) |
+| `ctx` | context tokens used / window (percent used); 🟢 below 70 %, 🟡 70–84 %, 🔴 85 % and above |
 | `5h` | five-hour rate-limit use, when reported |
 | `cache` | minutes until the prompt cache expires; `cache cold` after that |
 | `⎇` | branch of the current folder's checkout (`wt:<name>` for a worktree, `*` = uncommitted changes) |
