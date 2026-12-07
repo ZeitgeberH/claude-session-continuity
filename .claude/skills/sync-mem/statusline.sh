@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Optional Claude Code status line that shows how long it has been since the last /sync-mem.
 # stdin: the status-line JSON Claude Code sends. Example output:
-#   Opus 5.5 · effort high · ctx 108k/400k(27%) · 5h 3% · cache 55m · sync +4 · ⎇ main*
+#   Opus 5.5 · effort high · 🟢 ctx 108k/400k(27%) · 5h 3% · cache 55m · sync +4 · ⎇ main*
 #
-# ctx   = context tokens used / window size (percent used). The window is inferred from the tokens
-#         and used_percentage and snapped to 200k/400k/1M, because context_window_size can report
-#         the model's maximum rather than the limit the percentage is computed against.
+# ctx   = context tokens used / window size (percent used), after a colour: 🟢 below 70 %,
+#         🟡 70–84 %, 🔴 85 % and above. The window is inferred from the tokens and used_percentage
+#         and snapped to 200k/400k/1M, because context_window_size can report the model's maximum
+#         rather than the limit the percentage is computed against.
 # 5h    = five-hour rate-limit use (absent when not reported).
 # cache = minutes until the prompt cache expires (idle longer and the next reply re-reads the whole
 #         context: slower, costlier); "cache cold" once it has expired. The line only redraws on
@@ -47,8 +48,14 @@ print("\x1f".join([g("model","display_name") or g("model","id"), g("effort","lev
 ' 2>/dev/null)"
 out="${model:-?}"
 [ -n "$effort" ] && out="$out · effort $effort"
-if [ -n "$used" ] && [ -n "$ctxk" ]; then out="$out · ctx $ctxk($(printf '%.0f' "$used")%)"
-elif [ -n "$used" ]; then out="$out · ctx $(printf '%.0f' "$used")%"; else out="$out · ctx --"; fi
+# A context-use colour before "ctx" (🟢 <70 %, 🟡 70–84 %, 🔴 ≥85 %).
+icon=""
+if [ -n "$used" ]; then
+  u=$(printf '%.0f' "$used"); icon="🟢 "
+  [ "$u" -ge 70 ] && icon="🟡 "; [ "$u" -ge 85 ] && icon="🔴 "
+fi
+if [ -n "$used" ] && [ -n "$ctxk" ]; then out="$out · ${icon}ctx $ctxk($(printf '%.0f' "$used")%)"
+elif [ -n "$used" ]; then out="$out · ${icon}ctx $(printf '%.0f' "$used")%"; else out="$out · ctx --"; fi
 [ -n "$rl" ] && out="$out · 5h $(printf '%.0f' "$rl")%"
 if [ -n "$exp" ]; then
   left=$(( (${exp%.*} - $(date +%s)) / 60 ))
